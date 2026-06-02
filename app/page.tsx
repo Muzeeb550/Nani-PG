@@ -1,5 +1,5 @@
 "use client";
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import Image from "next/image";
 
 const PHONE = "917671968155";
@@ -44,20 +44,63 @@ function getDotIndex(imageIndex: number, total: number): number {
 
 export default function Home() {
   const [current, setCurrent] = useState<number>(0);
+  const [isPaused, setIsPaused] = useState<boolean>(false);
+  const [touchStart, setTouchStart] = useState<number | null>(null);
+  const [touchEnd, setTouchEnd] = useState<number | null>(null);
+  const timeoutRef = useRef<NodeJS.Timeout | null>(null);
+
+  const handleManualAction = () => {
+    setIsPaused(true);
+    if (timeoutRef.current) clearTimeout(timeoutRef.current);
+    timeoutRef.current = setTimeout(() => setIsPaused(false), 10000);
+  };
 
   useEffect(() => {
+    if (isPaused) return;
     const timer = setInterval(() => {
       setCurrent((prev) => (prev + 1) % carouselImages.length);
-    }, 2000);
+    }, 2500);
     return () => clearInterval(timer);
-  }, []);
+  }, [isPaused]);
 
   const activeDot = getDotIndex(current, carouselImages.length);
 
   function goToDot(dotIndex: number) {
+    handleManualAction();
     const target = Math.floor((dotIndex / DOT_COUNT) * carouselImages.length);
     setCurrent(target);
   }
+
+  function nextImage() {
+    handleManualAction();
+    setCurrent((prev) => (prev + 1) % carouselImages.length);
+  }
+
+  function prevImage() {
+    handleManualAction();
+    setCurrent((prev) => (prev === 0 ? carouselImages.length - 1 : prev - 1));
+  }
+
+  // Touch handlers
+  const minSwipeDistance = 50;
+  const onTouchStart = (e: React.TouchEvent) => {
+    setTouchEnd(null);
+    setTouchStart(e.targetTouches[0].clientX);
+  };
+
+  const onTouchMove = (e: React.TouchEvent) => setTouchEnd(e.targetTouches[0].clientX);
+
+  const onTouchEndHandler = () => {
+    if (!touchStart || !touchEnd) return;
+    const distance = touchStart - touchEnd;
+    const isLeftSwipe = distance > minSwipeDistance;
+    const isRightSwipe = distance < -minSwipeDistance;
+    if (isLeftSwipe) {
+      nextImage();
+    } else if (isRightSwipe) {
+      prevImage();
+    }
+  };
 
   return (
     <main className="min-h-screen bg-white">
@@ -68,12 +111,34 @@ export default function Home() {
 
       <section className="max-w-5xl mx-auto mt-10 px-4 flex flex-col md:flex-row gap-8 items-center md:items-start justify-center">
         <div className="w-full md:w-1/2 flex justify-center">
-          <div className="relative w-full max-w-[420px] md:max-w-none md:w-[650px] rounded-2xl overflow-hidden shadow-xl bg-gray-50" style={{ aspectRatio: "3/4" }}>
+          <div 
+            className="relative w-full max-w-[420px] md:max-w-none md:w-[650px] rounded-2xl overflow-hidden shadow-xl bg-gray-50 group" 
+            style={{ aspectRatio: "3/4" }}
+            onTouchStart={onTouchStart}
+            onTouchMove={onTouchMove}
+            onTouchEnd={onTouchEndHandler}
+          >
             {carouselImages.map((src, i) => (
-              <div key={i} className={"absolute inset-2 md:inset-4 transition-opacity duration-700 " + (i === current ? "opacity-100" : "opacity-0")}>
+              <div key={i} className={"absolute inset-2 md:inset-4 transition-opacity duration-700 " + (i === current ? "opacity-100" : "opacity-0 pointer-events-none")}>
                 <Image src={src} alt={"PG Image " + (i + 1)} fill className="object-contain" priority={i === 0} />
               </div>
             ))}
+            
+            <button 
+              onClick={prevImage}
+              className="hidden md:flex absolute left-4 top-1/2 -translate-y-1/2 w-10 h-10 bg-white/70 hover:bg-white text-green-800 rounded-full items-center justify-center shadow-md opacity-0 group-hover:opacity-100 transition-all z-20"
+              aria-label="Previous Image"
+            >
+              <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M15 19l-7-7 7-7"></path></svg>
+            </button>
+            
+            <button 
+              onClick={nextImage}
+              className="hidden md:flex absolute right-4 top-1/2 -translate-y-1/2 w-10 h-10 bg-white/70 hover:bg-white text-green-800 rounded-full items-center justify-center shadow-md opacity-0 group-hover:opacity-100 transition-all z-20"
+              aria-label="Next Image"
+            >
+              <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M9 5l7 7-7 7"></path></svg>
+            </button>
             <div className="absolute bottom-4 left-1/2 -translate-x-1/2 flex gap-2 z-10 bg-black/30 px-3 py-2 rounded-full">
               {Array.from({ length: DOT_COUNT }).map((_, i) => (
                 <button key={i} onClick={() => goToDot(i)} className={"w-2.5 h-2.5 rounded-full transition-all " + (i === activeDot ? "bg-white scale-125" : "bg-white/50")} />
