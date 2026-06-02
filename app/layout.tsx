@@ -15,6 +15,15 @@ const geistMono = Geist_Mono({
 export const metadata: Metadata = {
   title: "Nani Gents PG | Comfortable & Affordable Stays in Bengaluru",
   description: "A safe, clean and homely PG for working professionals and students in Bengaluru. Fully furnished rooms, free Wi-Fi, healthy meals, and 24/7 security.",
+  icons: {
+    icon: [
+      { url: '/icon-192.png', sizes: '192x192', type: 'image/png' },
+      { url: '/icon-512.png', sizes: '512x512', type: 'image/png' },
+    ],
+    apple: [
+      { url: '/apple-icon.png' },
+    ],
+  },
 };
 
 export default function RootLayout({
