@@ -31,11 +31,35 @@ export default function RootLayout({
 }: Readonly<{
   children: React.ReactNode;
 }>) {
+  const jsonLd = {
+    "@context": "https://schema.org",
+    "@type": "LodgingBusiness",
+    "name": "Nani PG for Gents",
+    "image": "https://nanispg.netlify.app/icon-512.png",
+    "@id": "https://nanispg.netlify.app",
+    "url": "https://nanispg.netlify.app",
+    "telephone": "+917671968155",
+    "address": {
+      "@type": "PostalAddress",
+      "streetAddress": "Banashankari Stage 6, Srinivasapura, Ganakal Village",
+      "addressLocality": "Bengaluru",
+      "addressRegion": "Karnataka",
+      "postalCode": "560060",
+      "addressCountry": "IN"
+    }
+  };
+
   return (
     <html
       lang="en"
       className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}
     >
+      <head>
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
+        />
+      </head>
       <body className="min-h-full flex flex-col">{children}</body>
     </html>
   );
