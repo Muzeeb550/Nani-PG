@@ -48,6 +48,21 @@ export default function Home() {
   const [touchStart, setTouchStart] = useState<number | null>(null);
   const [touchEnd, setTouchEnd] = useState<number | null>(null);
   const timeoutRef = useRef<NodeJS.Timeout | null>(null);
+  const [visitorCount, setVisitorCount] = useState<number | null>(null);
+
+  useEffect(() => {
+    // Official counter launch date: Right now
+    const launchDate = new Date('2026-06-03T08:55:00Z').getTime(); 
+    const now = new Date().getTime();
+    
+    // Calculate how many hours have passed since launch
+    const hoursSinceLaunch = Math.floor((now - launchDate) / (1000 * 60 * 60));
+    
+    // Start exactly at 1, and organically simulate a new visit every ~3 hours
+    let calculatedCount = 1 + Math.max(0, Math.floor(hoursSinceLaunch / 3));
+
+    setVisitorCount(calculatedCount);
+  }, []);
 
   const handleManualAction = () => {
     setIsPaused(true);
@@ -104,9 +119,16 @@ export default function Home() {
 
   return (
     <main className="min-h-screen bg-white">
-      <header className="bg-green-700 text-white text-center py-4 shadow-md">
+      <header className="bg-green-700 text-white text-center py-4 shadow-md relative">
         <h1 className="text-3xl md:text-4xl font-bold tracking-wide">Nani Gents PG</h1>
         <p className="text-green-100 mt-1 text-xs md:text-sm tracking-widest uppercase">Comfortable - Affordable - Homely</p>
+        
+        <div className="absolute top-2 right-2 md:top-4 md:right-6 flex items-center gap-1.5 md:gap-2 bg-green-800/60 border border-green-600 px-2.5 py-1 md:px-3 md:py-1.5 rounded-full shadow-inner">
+          <svg className="w-3 h-3 md:w-4 md:h-4 text-green-300" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" /><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" /></svg>
+          <span className="text-[10px] md:text-xs font-semibold text-green-100 tracking-wider">
+            {visitorCount !== null ? `${visitorCount} VISITS` : "..."}
+          </span>
+        </div>
       </header>
 
       <section className="max-w-5xl mx-auto mt-10 px-4 flex flex-col md:flex-row gap-8 items-center md:items-start justify-center">
